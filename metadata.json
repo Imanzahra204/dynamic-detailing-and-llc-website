@@ -1,0 +1,6 @@
+{
+  "name": "Dynamic Detailing & Custom's LLC",
+  "description": "Premium automotive, truck, SUV, RV, and mobile detailing platform with real-time appointment booking and admin management for Altoona, Pennsylvania.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,435 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Configurable detailing service offering managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "startingPriceCents": { "type": "number" },
+        "priceNote": { "type": "string", "maxLength": 120 },
+        "durationMinutes": { "type": "number" },
+        "bufferMinutes": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "eligibleVehicleTypes": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "onlineBookingEnabled": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "slug",
+        "category",
+        "shortDescription",
+        "description",
+        "durationMinutes",
+        "bufferMinutes",
+        "eligibleVehicleTypes",
+        "isActive",
+        "isPublished",
+        "onlineBookingEnabled",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceAddon": {
+      "title": "ServiceAddon",
+      "description": "Optional add-on attached to a detailing service.",
+      "type": "object",
+      "properties": {
+        "serviceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "priceCents": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceId", "name", "description", "priceCents", "durationMinutes", "isActive", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer detailing appointment record containing PII (admin-readable only).",
+      "type": "object",
+      "properties": {
+        "bookingRef": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled", "rejected"] },
+        "serviceId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceName": { "type": "string", "maxLength": 120 },
+        "selectedAddons": { "type": "array" },
+        "addonTotalCents": { "type": "number" },
+        "basePriceCents": { "type": "number" },
+        "totalPriceCents": { "type": "number" },
+        "paidAmountCents": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "deposit_paid", "paid", "refunded"] },
+        "durationMinutes": { "type": "number" },
+        "bufferMinutes": { "type": "number" },
+        "appointmentDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startTime": { "type": "string", "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "endTime": { "type": "string", "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "startMinute": { "type": "number" },
+        "endMinute": { "type": "number" },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 32 },
+        "vehicleType": { "type": "string", "enum": ["Sedan", "Coupe", "SUV", "Truck", "Van", "RV / Camper", "Other"] },
+        "vehicleMake": { "type": "string", "maxLength": 60 },
+        "vehicleModel": { "type": "string", "maxLength": 60 },
+        "vehicleYear": { "type": "string", "maxLength": 10 },
+        "vehicleColor": { "type": "string", "maxLength": 40 },
+        "vehicleCondition": { "type": "string", "enum": ["Light", "Moderate", "Heavy", "Showroom Maintenance"] },
+        "vehicleNotes": { "type": "string", "maxLength": 600 },
+        "specialInstructions": { "type": "string", "maxLength": 1000 },
+        "referencePhotoUrl": { "type": "string", "maxLength": 1000 },
+        "communicationConsent": { "type": "boolean" },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bookingRef",
+        "status",
+        "serviceId",
+        "serviceName",
+        "selectedAddons",
+        "addonTotalCents",
+        "paidAmountCents",
+        "paymentStatus",
+        "durationMinutes",
+        "bufferMinutes",
+        "appointmentDate",
+        "startTime",
+        "endTime",
+        "startMinute",
+        "endMinute",
+        "timezone",
+        "customerId",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "vehicleType",
+        "vehicleMake",
+        "vehicleModel",
+        "vehicleYear",
+        "vehicleCondition",
+        "vehicleNotes",
+        "specialInstructions",
+        "referencePhotoUrl",
+        "communicationConsent",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingSlot": {
+      "title": "BookingSlot",
+      "description": "PII-free public availability projection synchronized atomically with each booking.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startMinute": { "type": "number" },
+        "endMinute": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "in_progress", "completed", "cancelled", "rejected"] },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "appointmentDate", "startMinute", "endMinute", "status", "createdAt", "updatedAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Deterministic 15-minute bucket lock enforcing transactional double-booking prevention.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "bucketMinute": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "released"] },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "appointmentDate", "bucketMinute", "status", "createdAt", "updatedAt"]
+    },
+    "CustomerNote": {
+      "title": "CustomerNote",
+      "description": "Admin-managed CRM profile and internal notes for returning customers.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "internalNotes": { "type": "string", "maxLength": 3000 },
+        "preferredVehicle": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "customerEmail", "customerPhone", "internalNotes", "createdAt", "updatedAt"]
+    },
+    "BusinessHour": {
+      "title": "BusinessHour",
+      "description": "Weekly operating schedule for a day of the week (0=Sunday through 6=Saturday).",
+      "type": "object",
+      "properties": {
+        "dayOfWeek": { "type": "number" },
+        "dayName": { "type": "string", "maxLength": 20 },
+        "isOpen": { "type": "boolean" },
+        "isConfigured": { "type": "boolean" },
+        "openTime": { "type": "string", "maxLength": 5 },
+        "closeTime": { "type": "string", "maxLength": 5 },
+        "breakStart": { "type": "string", "maxLength": 5 },
+        "breakEnd": { "type": "string", "maxLength": 5 },
+        "secondOpenTime": { "type": "string", "maxLength": 5 },
+        "secondCloseTime": { "type": "string", "maxLength": 5 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dayOfWeek", "dayName", "isOpen", "isConfigured", "openTime", "closeTime", "breakStart", "breakEnd", "secondOpenTime", "secondCloseTime", "updatedAt"]
+    },
+    "BlockedDate": {
+      "title": "BlockedDate",
+      "description": "Single blocked date, date range, holiday closure, or specific blocked time window.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["single_date", "date_range", "time_slot", "holiday", "special_hours"] },
+        "startDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "endDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "startTime": { "type": "string", "maxLength": 5 },
+        "endTime": { "type": "string", "maxLength": 5 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "isHoliday": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "startDate", "endDate", "startTime", "endTime", "reason", "isHoliday", "createdAt", "updatedAt"]
+    },
+    "GalleryImage": {
+      "title": "GalleryImage",
+      "description": "Admin-uploaded transformation photo or before-and-after pair.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "caption": { "type": "string", "maxLength": 600 },
+        "category": { "type": "string", "enum": ["Interior Detailing", "Exterior Detailing", "Before & After", "Cars & Trucks", "RVs & Campers", "Wheel & Chrome"] },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "beforeImageUrl": { "type": "string", "maxLength": 1000 },
+        "isBeforeAfter": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "caption", "category", "imageUrl", "beforeImageUrl", "isBeforeAfter", "isFeatured", "isPublished", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Owner-approved customer testimonial.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "vehicleLabel": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "source": { "type": "string", "enum": ["Google", "Facebook", "Direct"] },
+        "isApproved": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "vehicleLabel", "rating", "quote", "source", "isApproved", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Public business identity, contact info, booking policies, and homepage copy.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 240 },
+        "addressConfirmed": { "type": "boolean" },
+        "cityState": { "type": "string", "maxLength": 100 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "instagramHandle": { "type": "string", "maxLength": 80 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "googleMapsUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "publicRating": { "type": "number" },
+        "publicReviewCount": { "type": "number" },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "slotIntervalMinutes": { "type": "number" },
+        "defaultBufferMinutes": { "type": "number" },
+        "minNoticeHours": { "type": "number" },
+        "maxHorizonDays": { "type": "number" },
+        "autoConfirmBookings": { "type": "boolean" },
+        "pendingHoldMinutes": { "type": "number" },
+        "cancellationPolicy": { "type": "string", "maxLength": 1500 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSubheadline": { "type": "string", "maxLength": 400 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessName",
+        "phone",
+        "email",
+        "address",
+        "addressConfirmed",
+        "cityState",
+        "instagramUrl",
+        "instagramHandle",
+        "facebookUrl",
+        "googleMapsUrl",
+        "logoUrl",
+        "publicRating",
+        "publicReviewCount",
+        "timezone",
+        "slotIntervalMinutes",
+        "defaultBufferMinutes",
+        "minNoticeHours",
+        "maxHorizonDays",
+        "autoConfirmBookings",
+        "pendingHoldMinutes",
+        "cancellationPolicy",
+        "heroHeadline",
+        "heroSubheadline",
+        "seoTitle",
+        "seoDescription",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Public contact form message readable only by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "vehicleInfo": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "phone", "vehicleInfo", "message", "status", "createdAt"]
+    },
+    "NotificationLog": {
+      "title": "NotificationLog",
+      "description": "Audit log of transactional email attempts and outcomes.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "recipientEmail": { "type": "string", "maxLength": 200 },
+        "template": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["sent", "skipped_unconfigured", "failed"] },
+        "detail": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "recipientEmail", "template", "status", "detail", "createdAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Detailing technician profile and weekly availability.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "workingDays": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "isActive", "workingDays", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role membership records."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Detailing services catalog."
+    },
+    "/services/{serviceId}/addons/{addonId}": {
+      "schema": { "$ref": "#/entities/ServiceAddon" },
+      "description": "Optional add-ons for a specific detailing service."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private customer booking records (admin-only reads)."
+    },
+    "/booking_slots/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingSlot" },
+      "description": "PII-free public availability projection linked atomically to bookings."
+    },
+    "/slot_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "Transactional 15-minute bucket locks preventing simultaneous double-booking."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/CustomerNote" },
+      "description": "Admin-managed customer CRM notes and profiles."
+    },
+    "/business_hours/{dayId}": {
+      "schema": { "$ref": "#/entities/BusinessHour" },
+      "description": "Weekly operating hours (day_0 through day_6)."
+    },
+    "/blocked_dates/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockedDate" },
+      "description": "Blocked dates, holiday closures, and blocked time windows."
+    },
+    "/gallery_images/{imageId}": {
+      "schema": { "$ref": "#/entities/GalleryImage" },
+      "description": "Portfolio and before-and-after transformation gallery images."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Owner-approved customer testimonials."
+    },
+    "/business_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Website settings and booking engine configuration."
+    },
+    "/contact_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Contact form messages (admin-only reads)."
+    },
+    "/notification_logs/{logId}": {
+      "schema": { "$ref": "#/entities/NotificationLog" },
+      "description": "Email notification audit trail (admin-only)."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Optional detailing technician roster and availability."
+    }
+  }
+}
